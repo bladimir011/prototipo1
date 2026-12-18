@@ -12,12 +12,14 @@ Abre `index.html` en cualquier navegador. Para probar rápido, pulsa **"Cargar d
 
 | Pantalla | Qué hace |
 |---|---|
-| Acceso | Ingreso como poblador o distribuidor |
-| Inicio | Resumen de solicitudes y accesos rápidos según el rol |
-| Solicitud | Datos del hogar, cálculo del total y registro del pago |
-| Operación | Validación de pagos, ruta simulada y registro de entregas |
-| Tarifas | Precios por litro y servicios, capacidad del camión |
-| Reportes | Litros, facturación y entregas por periodo; exportar a PDF |
+| Acceso | Ingreso como poblador o distribuidor, o carga de datos de ejemplo |
+| Inicio | Estado de la última solicitud, consumo estimado y recomendaciones |
+| Perfil | Dirección, integrantes de la familia y consumo diario |
+| Pedidos | Cálculo del importe y pago adelantado simulado |
+| Negocio | Tarifas, capacidad del camión e indicadores del distribuidor |
+| Reportes | Litros, facturación y solicitudes por periodo, estado y zona; exportar a PDF |
+
+La pantalla de operación (validar pagos, ruta del día, historial) se abre al cargar los datos de ejemplo del distribuidor.
 
 ## Limitaciones del prototipo
 

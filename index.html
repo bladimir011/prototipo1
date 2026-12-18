@@ -1,306 +1,81 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AguaCerca</title>
+<title>Agua Cerca | Gestión de abastecimiento</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#edf3f7;color:#183044;font:16px Arial}
-header{background:#075b82;color:white;padding:20px}
-main{max-width:850px;margin:auto;padding:16px 16px 100px}
-section{display:none}
-section.active{display:block}
-.card{background:white;border-radius:16px;padding:18px;margin:12px 0;box-shadow:0 3px 12px #173b5010}
-h2,h3{margin-top:5px}
-h3{color:#075b82}
-label{display:block;font-weight:bold;margin:13px 0 6px}
-input,select{width:100%;padding:13px;border:1px solid #b8cbd7;border-radius:9px;font-size:16px;background:white}
-button{border:0;border-radius:10px;padding:13px 16px;background:#087da9;color:white;font-size:16px;font-weight:bold;cursor:pointer;margin:5px 3px}
-.secondary{background:#e2f2f8;color:#075b82}
-.green{background:#16845c}
-.stat{display:inline-block;background:#e8f5fa;padding:13px;border-radius:10px;margin:4px;min-width:42%}
-.stat b{display:block;font-size:22px;color:#075b82;margin-top:6px}
-.muted{color:#627787;font-size:14px}
-.error{color:#bd3030;font-size:14px}
-.success{color:#16845c;font-weight:bold}
-.item{border-bottom:1px solid #e3ebef;padding:12px 0}
-.tag{background:#e3f4e9;color:#17734c;padding:5px 9px;border-radius:20px}
-.bar{height:12px;background:#dce9ef;border-radius:20px;overflow:hidden}
-.bar span{display:block;background:#0795b8;height:100%}
-nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:9px 2px;box-shadow:0 -3px 15px #0002}
-nav button{background:white;color:#31566a;font-size:12px;padding:8px 3px;margin:0;flex:1}
-nav button.selected{background:#e1f4fa;color:#00638e}
-@media(min-width:650px){.stats{display:flex;flex-wrap:wrap}.stat{flex:1}}
-@media print{nav,header button{display:none!important}body{background:white}}
+:root{--bg:#f3f7fa;--card:#fff;--ink:#142b3a;--muted:#607584;--blue:#087eae;--navy:#075477;--mint:#dff5ef;--line:#dce6ec;--orange:#fff0d9;--red:#ffe6e3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}button,input,select{font:inherit}button{border:0;border-radius:12px;padding:12px 16px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}button.secondary{background:#e6f1f6;color:var(--navy)}button.ghost{background:transparent;color:var(--blue);border:1px solid var(--line)}button:disabled{opacity:.45;cursor:not-allowed}header{background:linear-gradient(120deg,#075477,#0799bd);color:#fff;padding:22px max(18px,calc((100% - 1050px)/2)) 26px}header h1{margin:0;font-size:25px}header p{margin:4px 0 0;color:#d8f4ff}.wrap{max-width:1050px;margin:auto;padding:18px 18px 100px}.top{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:16px}.pill{display:inline-block;border-radius:99px;background:var(--mint);color:#12614e;padding:5px 10px;font-size:14px;font-weight:700}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 4px 16px #14384a0a}.card h2,.card h3{margin:0 0 10px}.muted{color:var(--muted)}.big{font-size:28px;font-weight:800;letter-spacing:-.5px}.metric{display:flex;justify-content:space-between;align-items:center;gap:12px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.field{display:grid;gap:6px;margin:12px 0}.field label{font-weight:700}.field input,.field select{width:100%;padding:12px;border:1px solid #b9cbd5;border-radius:10px;background:#fff;color:var(--ink);min-height:48px}.hint{font-size:14px;color:var(--muted)}.error{color:#a52b20;background:var(--red);padding:10px;border-radius:10px;margin:10px 0}.success{color:#12614e;background:var(--mint);padding:10px;border-radius:10px;margin:10px 0}.screen{display:none}.screen.active{display:block}.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;padding:7px 6px calc(7px + env(safe-area-inset-bottom));gap:4px}.nav button{background:transparent;color:#526b79;border-radius:10px;padding:8px 10px;min-width:0;flex:1;max-width:170px;font-size:13px}.nav button.active{background:#e4f4f9;color:var(--navy)}.nav span{display:block;font-size:19px}.bar{height:10px;background:#e6edf1;border-radius:99px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:#16a085;width:0}.row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}.tag{font-size:13px;border-radius:8px;padding:4px 8px;background:#edf3f6}.route{border-left:3px solid var(--blue);padding:8px 0 8px 14px;margin-left:8px}.small{font-size:14px}.hide{display:none!important}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px 6px;border-bottom:1px solid var(--line)}th{font-size:14px;color:var(--muted)}.tablewrap{overflow:auto}.notice{background:var(--orange);padding:12px;border-radius:12px;margin:12px 0}.hero{background:#e4f4f9;border-radius:16px;padding:18px}.hero h2{margin:0 0 6px}.right{text-align:right}
+@media(max-width:650px){header{padding:18px}header h1{font-size:22px}.wrap{padding:14px 12px 105px}.grid{grid-template-columns:1fr}.card{padding:16px}.top{align-items:flex-start;flex-direction:column}.nav button{font-size:11px;padding:7px 3px}.nav span{font-size:18px}.big{font-size:25px}}
 </style>
 </head>
 <body>
-<header>
-<h2>💧 AguaCerca</h2>
-<small>Abastecimiento inteligente de agua potable</small>
-<div><button class="secondary" onclick="example()">Cargar datos de ejemplo</button></div>
-</header>
-<main>
-<section id="s1" class="active">
-<div class="card">
-<h2>Bienvenido a AguaCerca</h2>
-<p>Gestiona tu abastecimiento de agua potable.</p>
-<label>Tipo de usuario</label>
-<select id="role"><option value="poblador">Poblador</option><option value="distribuidor">Distribuidor</option></select>
-<label>Nombre completo o empresa</label>
-<input id="loginName" placeholder="Ingrese su nombre">
-<label>Correo electrónico</label>
-<input id="loginEmail" type="email" placeholder="correo@ejemplo.com">
-<button onclick="login()">Ingresar</button>
-<p id="loginError" class="error"></p>
+<header><h1>💧 Agua Cerca</h1><p>Abastecimiento coordinado, pago adelantado y rutas eficientes</p></header>
+<main class="wrap">
+<div class="top"><div><strong id="welcome">Bienvenido</strong><div class="muted small" id="subwelcome">Gestiona tu abastecimiento de agua</div></div><span class="pill" id="roleBadge">Sin sesión</span></div>
+<section class="screen active" id="s0">
+<div class="grid">
+<div class="card"><h2>Ingresar al aplicativo</h2><div class="field"><label>Tipo de usuario</label><select id="loginRole"><option value="poblador">Poblador</option><option value="distribuidor">Distribuidor</option></select></div><div class="field"><label>Nombre</label><input id="loginName" placeholder="Ej. María López"></div><div class="field"><label>Correo</label><input id="loginEmail" type="email" placeholder="nombre@correo.com"></div><div id="loginError" class="error hide"></div><button onclick="login()">Ingresar</button><div class="actions"><button class="secondary" onclick="loadExample('poblador')">Cargar datos ejemplo poblador</button><button class="secondary" onclick="loadExample('distribuidor')">Cargar datos ejemplo distribuidor</button></div></div>
+<div class="card"><h2>¿Cómo funciona?</h2><div class="row"><b>1. Solicitar</b><span class="muted">Indicar litros y servicios</span></div><div class="row"><b>2. Pagar</b><span class="muted">Adelanto simulado</span></div><div class="row"><b>3. Confirmar</b><span class="muted">Validación del distribuidor</span></div><div class="row"><b>4. Recibir</b><span class="muted">Ruta diaria optimizada</span></div><p class="hint">Los precios, usuarios, pagos y operaciones mostrados son datos de ejemplo. No se procesa dinero real.</p></div>
 </div>
 </section>
-<section id="s2">
-<h2>Inicio</h2>
-<div class="card">
-<h3 id="welcome">¡Bienvenido!</h3>
-<p id="recommendation">Gestiona tu abastecimiento de agua.</p>
-<div class="stats">
-<div class="stat">Solicitudes<b id="count">0</b></div>
-<div class="stat">Litros solicitados<b id="liters">0</b></div>
-</div>
-</div>
-<div id="residentHome" class="card">
-<h3>¿Qué necesitas hoy?</h3>
-<button onclick="go(3)">Solicitar agua potable</button>
-<button class="secondary" onclick="service('Limpieza de cilindro')">Solicitar limpieza</button>
-<button class="secondary" onclick="service('Mantenimiento de cilindro')">Solicitar mantenimiento</button>
-<p class="muted">Planifica tu abastecimiento según el consumo familiar.</p>
-</div>
-<div id="driverHome" class="card" style="display:none">
-<h3>Panel del distribuidor</h3>
-<div class="stats">
-<div class="stat">Facturación<b id="billing">S/ 0</b></div>
-<div class="stat">Entregas<b id="deliveries">0</b></div>
-</div>
-<button onclick="go(4)">Gestionar solicitudes</button>
-<button onclick="go(5)">Actualizar tarifas</button>
-</div>
+<section class="screen" id="s1">
+<div class="hero"><h2 id="homeTitle">Agua segura, cerca de casa</h2><p id="homeDesc">Solicita el volumen que necesitas y conoce el costo antes de pagar.</p><div class="actions"><button onclick="go(3)">Solicitar agua</button><button class="secondary" onclick="serviceQuick('limpieza')">Solicitar limpieza</button><button class="secondary" onclick="serviceQuick('mantenimiento')">Solicitar mantenimiento</button></div></div>
+<div class="grid" style="margin-top:14px"><div class="card"><h3>Tu consumo estimado</h3><div class="big" id="consumption">450 L/día</div><p class="muted small">Referencia familiar de ejemplo</p></div><div class="card"><h3>Estado de tu solicitud</h3><div class="big" id="homeStatus">Sin solicitudes</div><p class="muted small" id="homeStatusText">Tus pedidos aparecerán aquí.</p></div></div>
+<div class="card" style="margin-top:14px"><h3>Recomendaciones</h3><div class="row"><span>💧 Mantén una reserva para 2–3 días.</span><span class="tag">Consejo</span></div><div class="row"><span>🧼 Programa limpieza periódica del cilindro.</span><span class="tag">Higiene</span></div><div class="row"><span>📍 Agrupar pedidos cercanos puede reducir el costo de reparto.</span><span class="tag">Ahorro</span></div></div>
 </section>
-<section id="s3">
-<h2>Datos y solicitud</h2>
-<div class="card">
-<h3>Información del hogar</h3>
-<label>Dirección</label><input id="address" placeholder="Av. Los Olivos 123">
-<label>Distrito</label><input id="district" placeholder="San Borja">
-<label>Integrantes de la familia</label><input id="family" type="number" min="1" value="4">
-<label>Consumo diario estimado (litros)</label><input id="daily" type="number" min="1" value="80">
-<button class="secondary" onclick="saveProfile()">Guardar datos</button>
-<p id="profileMsg" class="muted"></p>
-</div>
-<div class="card">
-<h3>Solicitar abastecimiento</h3>
-<label>Cantidad de agua (litros)</label>
-<input id="quantity" type="number" min="100" value="1000" oninput="calculate()">
-<label>Servicio adicional</label>
-<select id="extra" onchange="calculate()">
-<option value="0">Sin servicio adicional</option>
-<option value="25">Limpieza de cilindro (+S/ 25)</option>
-<option value="40">Mantenimiento (+S/ 40)</option>
-<option value="65">Limpieza y mantenimiento (+S/ 65)</option>
-</select>
-<div class="stat">Precio por litro<b id="unitPrice">S/ 0.08</b></div>
-<div class="stat">Total a pagar<b id="total">S/ 80.00</b></div>
-<p class="muted">Tarifas de ejemplo. Pago adelantado obligatorio.</p>
-<label>Método de pago</label>
-<select id="method"><option>Yape</option><option>Plin</option><option>Transferencia bancaria</option></select>
-<label>Número de operación o referencia</label>
-<input id="transaction" placeholder="Ej. OP123456">
-<button onclick="requestWater()">Registrar solicitud y pago</button>
-<p id="requestMsg" class="error"></p>
-</div>
+<section class="screen" id="s2">
+<div class="grid"><div class="card"><h2>Datos del poblador</h2><div class="field"><label>Dirección de entrega</label><input id="address" placeholder="Calle, número, distrito"></div><div class="field"><label>Integrantes de familia</label><input id="members" type="number" min="1" value="4"></div><div class="field"><label>Consumo promedio diario (litros)</label><input id="daily" type="number" min="1" value="450"></div><div class="field"><label>Referencia / ubicación cercana</label><input id="reference" placeholder="Parque, mercado o referencia"></div><div id="profileError" class="error hide"></div><button onclick="saveProfile()">Guardar datos</button></div>
+<div class="card"><h2>Resumen familiar</h2><div class="big" id="familyCount">4 personas</div><p class="muted">Consumo registrado: <b id="dailySummary">450 L/día</b></p><p class="muted">Dirección: <b id="addressSummary">Pendiente</b></p><div class="notice">El consumo sugerido se calcula como referencia; ajusta los litros según tu necesidad real.</div></div></div>
 </section>
-<section id="s4">
-<h2>Solicitudes y rutas</h2>
-<div class="card"><h3>Pendientes de validación</h3><div id="pending"></div></div>
-<div class="card"><h3>Solicitudes aprobadas</h3><div id="approved"></div></div>
-<div class="card">
-<h3>Ruta optimizada del día</h3>
-<p class="muted">Agrupación geográfica simulada.</p>
-<button onclick="route()">Simular ruta óptima</button>
-<div id="routeResult"></div>
-</div>
-<div class="card"><h3>Historial de entregas</h3><div id="history"></div></div>
+<section class="screen" id="s3">
+<div class="grid"><div class="card"><h2>Nuevo requerimiento</h2><div class="field"><label>Agua requerida (litros)</label><input id="liters" type="number" min="100" step="50" value="1,000"></div><div class="field"><label>Servicio adicional</label><select id="extra"><option value="ninguno">Solo abastecimiento</option><option value="limpieza">Limpieza de cilindro</option><option value="mantenimiento">Mantenimiento de cilindro</option><option value="ambos">Limpieza y mantenimiento</option></select></div><div class="field"><label>Fecha preferida</label><input id="deliveryDate" type="date"></div><div class="field"><label>Referencia de pago / operación</label><input id="paymentRef" placeholder="Ej. OP-000123"></div><div id="requestError" class="error hide"></div><div class="notice">El pago es adelantado. Primero calcula el total, luego simula el pago y espera la aprobación.</div><button class="secondary" onclick="calculate()">Calcular importe</button><div id="quote" class="hide"><div class="row"><span>Agua</span><b id="waterCost">S/ 0.00</b></div><div class="row"><span>Servicios</span><b id="serviceCost">S/ 0.00</b></div><div class="row"><span>Total adelantado</span><b class="big" id="totalCost">S/ 0.00</b></div><button onclick="simulatePayment()">Simular pago adelantado</button></div></div>
+<div class="card"><h2>Tarifario vigente</h2><div class="row"><span>Agua potable</span><b id="rateView">S/ 0.025/L</b></div><div class="row"><span>Limpieza</span><b id="cleanView">S/ 18.00</b></div><div class="row"><span>Mantenimiento</span><b id="maintView">S/ 25.00</b></div><p class="muted small">Tarifas de ejemplo. El importe final se calcula antes del pago.</p><div id="paymentMessage"></div></div></div>
 </section>
-<section id="s5">
-<h2>Tarifas y servicios</h2>
-<div class="card">
-<h3>Configuración comercial</h3>
-<label>Precio por litro (S/)</label><input id="price" type="number" step=".01" min=".01" value=".08">
-<label>Precio de limpieza (S/)</label><input id="cleanPrice" type="number" min="0" value="25">
-<label>Precio de mantenimiento (S/)</label><input id="maintPrice" type="number" min="0" value="40">
-<label>Nombre del distribuidor</label><input id="company" placeholder="Empresa ejemplo">
-<label>Capacidad del camión (litros)</label><input id="capacity" type="number" min="100" value="5000">
-<button onclick="savePrices()">Guardar tarifas</button>
-<p id="priceMsg"></p>
-</div>
-<div class="card">
-<h3>Notificaciones</h3>
-<button class="secondary" onclick="simulateEmail()">Simular envío de correo</button>
-<p id="emailMsg" class="muted"></p>
-</div>
+<section class="screen" id="s4">
+<div class="grid"><div class="card"><h2>Solicitudes por validar</h2><div id="pendingList"></div><div class="actions"><button class="secondary" onclick="simulateEmail()">Simular aviso por correo</button><button onclick="approveAll()">Aprobar pagos pendientes</button></div></div><div class="card"><h2>Operación y ruta del día</h2><div class="metric"><span>Entregas aprobadas</span><b id="routeCount">0</b></div><div class="bar"><i id="routeProgress"></i></div><div id="routeList"><p class="muted">No hay entregas asignadas.</p></div><button onclick="makeRoute()">Simular ruta óptima del día</button><div class="notice">La ruta se simula agrupando solicitudes por proximidad y orden de zona; no utiliza GPS real.</div></div></div>
+<div class="card" style="margin-top:14px"><h2>Historial de requerimientos</h2><div id="historyList"></div></div>
 </section>
-<section id="s6">
-<h2>Reportes de operación</h2>
-<div class="card">
-<label>Fecha inicial</label><input type="date" id="from">
-<label>Fecha final</label><input type="date" id="to">
-<label>Indicador</label>
-<select id="filter"><option value="all">Todas las operaciones</option><option value="delivered">Solo entregas</option></select>
-<button onclick="report()">Generar reporte</button>
-<button class="green" onclick="window.print()">Descargar PDF</button>
-</div>
-<div id="reportResult" class="card"><h3>Resultados</h3><p>Selecciona el periodo.</p></div>
+<section class="screen" id="s5">
+<div class="grid"><div class="card"><h2>Tarifas y servicios</h2><div class="field"><label>Precio por litro (S/)</label><input id="rate" type="number" min="0.001" step="0.001" value="0.025"></div><div class="field"><label>Limpieza de cilindro (S/)</label><input id="clean" type="number" min="0" step="0.5" value="18"></div><div class="field"><label>Mantenimiento de cilindro (S/)</label><input id="maint" type="number" min="0" step="0.5" value="25"></div><div class="field"><label>Capacidad del camión (litros)</label><input id="capacity" type="number" min="500" step="500" value="5,000"></div><div id="priceError" class="error hide"></div><button onclick="savePrices()">Guardar tarifas</button></div>
+<div class="card"><h2>Indicadores del negocio</h2><div class="row"><span>Litros entregados</span><b id="deliveredMetric">0 L</b></div><div class="row"><span>Monto facturado</span><b id="billedMetric">S/ 0.00</b></div><div class="row"><span>Solicitudes atendidas</span><b id="servedMetric">0</b></div><div class="row"><span>Capacidad por viaje</span><b id="capacityMetric">5,000 L</b></div><p class="muted small">Los indicadores se actualizan con las entregas marcadas como realizadas.</p></div></div>
+</section>
+<section class="screen" id="s6">
+<div class="card"><h2>Reporte de operación</h2><div class="grid"><div class="field"><label>Desde</label><input type="date" id="fromDate"></div><div class="field"><label>Hasta</label><input type="date" id="toDate"></div><div class="field"><label>Estado</label><select id="reportStatus"><option value="todos">Todos</option><option value="entregado">Entregados</option><option value="aprobado">Aprobados</option><option value="pendiente">Pendientes</option></select></div><div class="field"><label>Zona / distrito</label><input id="reportZone" placeholder="Todas las zonas"></div></div><button onclick="buildReport()">Generar reporte</button> <button class="secondary" onclick="downloadPDF()">Descargar PDF</button><div id="reportError" class="error hide"></div></div>
+<div class="grid" style="margin-top:14px"><div class="card"><h3>Litros del periodo</h3><div class="big" id="reportLiters">0 L</div></div><div class="card"><h3>Monto facturado</h3><div class="big" id="reportAmount">S/ 0.00</div></div><div class="card"><h3>Solicitudes</h3><div class="big" id="reportOrders">0</div></div><div class="card"><h3>Ticket promedio</h3><div class="big" id="reportTicket">S/ 0.00</div></div></div>
+<div class="card" style="margin-top:14px"><h3>Detalle del reporte</h3><div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Cliente</th><th>Litros</th><th>Estado</th><th>Total</th></tr></thead><tbody id="reportRows"></tbody></table></div></div>
 </section>
 </main>
-<nav>
-<button onclick="go(1)">👤<br>Acceso</button>
-<button onclick="go(2)">⌂<br>Inicio</button>
-<button onclick="go(3)">💧<br>Solicitud</button>
-<button onclick="go(4)">🚚<br>Operación</button>
-<button onclick="go(5)">⚙️<br>Tarifas</button>
-<button onclick="go(6)">📊<br>Reportes</button>
+<nav class="nav" id="nav">
+<button class="active" onclick="go(0)"><span>⌂</span>Acceso</button><button onclick="go(1)"><span>💧</span>Inicio</button><button onclick="go(2)"><span>👤</span>Perfil</button><button onclick="go(3)"><span>📋</span>Pedidos</button><button onclick="go(5)"><span>🚚</span>Negocio</button><button onclick="go(6)"><span>📊</span>Reportes</button>
 </nav>
 <script>
-const db={user:null,role:'poblador',profile:{},price:.08,clean:25,maint:40,company:'Distribuidor ejemplo',capacity:5000,orders:[],route:[],history:[],emails:0};
-const el=id=>document.getElementById(id);
-const money=n=>'S/ '+Number(n).toFixed(2);
-const fmt=n=>Number(n).toLocaleString('es-PE');
-function go(n){
-if(!db.user&&n!==1)n=1;
-document.querySelectorAll('main section').forEach(x=>x.classList.remove('active'));
-el('s'+n).classList.add('active');
-document.querySelectorAll('nav button').forEach((x,i)=>x.classList.toggle('selected',i===n-1));
-render();
-}
-function login(){
-let name=el('loginName').value.trim(),email=el('loginEmail').value.trim();
-if(name.length<3||! /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
-el('loginError').textContent='Ingresa un nombre válido y un correo correcto.';return;
-}
-db.user=name;db.role=el('role').value;
-el('welcome').textContent='¡Hola, '+name+'!';
-el('residentHome').style.display=db.role==='poblador'?'block':'none';
-el('driverHome').style.display=db.role==='distribuidor'?'block':'none';
-el('recommendation').textContent=db.role==='poblador'?'Solicita agua y consulta servicios.':'Gestiona pedidos, pagos y recorridos.';
-go(2);
-}
-function saveProfile(){
-let f=+el('family').value,d=+el('daily').value;
-if(!el('address').value.trim()||!el('district').value.trim()||f<1||d<1){
-el('profileMsg').textContent='Completa dirección, distrito y valores mayores que cero.';return;
-}
-db.profile={address:el('address').value,district:el('district').value,family:f,daily:d};
-el('profileMsg').textContent='Datos guardados correctamente.';
-}
-function calculate(){
-let q=+el('quantity').value||0,extra=+el('extra').value;
-el('unitPrice').textContent=money(db.price);
-el('total').textContent=money(q*db.price+extra);
-}
-function requestWater(){
-let q=+el('quantity').value,ref=el('transaction').value.trim();
-if(!db.profile.address){el('requestMsg').textContent='Primero guarda la dirección de tu hogar.';return}
-if(q<100){el('requestMsg').textContent='Solicita al menos 100 litros.';return}
-if(!ref||ref.length<4){el('requestMsg').textContent='Ingresa una referencia válida de al menos 4 caracteres.';return}
-let extra=+el('extra').value,total=q*db.price+extra;
-db.orders.push({id:Date.now(),user:db.user,address:db.profile.address,district:db.profile.district,liters:q,extra,total,ref,method:el('method').value,date:new Date().toISOString().slice(0,10),status:'Pendiente de validación',paid:false});
-el('requestMsg').textContent='Solicitud registrada. Espera la validación del pago.';
-el('requestMsg').className='success';
-el('transaction').value='';
-render();
-}
-function service(type){
-let extra=type==='Limpieza de cilindro'?db.clean:db.maint;
-db.orders.push({id:Date.now(),user:db.user,address:db.profile.address||'Dirección por confirmar',district:db.profile.district||'Sin distrito',liters:0,extra,total:extra,ref:'SERVICIO',method:'Servicio',date:new Date().toISOString().slice(0,10),status:'Pendiente de validación',paid:false,service:type});
-go(4);
-}
-function render(){
-let o=db.orders;
-el('count').textContent=o.length;
-el('liters').textContent=fmt(o.reduce((a,b)=>a+b.liters,0));
-el('billing').textContent=money(db.history.reduce((a,b)=>a+b.total,0));
-el('deliveries').textContent=db.history.length;
-el('pending').innerHTML=o.filter(x=>x.status==='Pendiente de validación').map(x=>`<div class="item"><b>${x.user}</b> · ${x.district}<p>${x.service||fmt(x.liters)+' litros'} · ${money(x.total)}</p><p class="muted">Pago: ${x.method} · Ref: ${x.ref}</p><button onclick="validate(${x.id})">Simular validación de pago</button></div>`).join('')||'No hay solicitudes pendientes.';
-el('approved').innerHTML=o.filter(x=>x.status==='Aprobada').map(x=>`<div class="item"><b>${x.user}</b> · ${x.liters} litros · ${x.address}<p><span class="tag">Pago validado</span></p><button class="green" onclick="deliver(${x.id})">Registrar entrega</button></div>`).join('')||'No hay pedidos aprobados.';
-el('history').innerHTML=db.history.map(x=>`<div class="item">${x.user} · ${x.liters} litros · ${money(x.total)} · ${x.date}</div>`).join('')||'Sin entregas registradas.';
-}
-function validate(id){
-let x=db.orders.find(a=>a.id===id);
-if(x){x.paid=true;x.status='Aprobada';render()}
-}
-function deliver(id){
-let i=db.orders.findIndex(a=>a.id===id);
-if(i>=0){
-let x=db.orders.splice(i,1)[0];x.status='Entregada';db.history.push(x);
-db.route=db.route.filter(a=>a.id!==id);render();
-el('routeResult').innerHTML='<p class="success">Entrega registrada correctamente.</p>';
-}
-}
-function route(){
-let a=db.orders.filter(x=>x.status==='Aprobada');
-a.sort((x,y)=>x.district.localeCompare(y.district));
-db.route=a;
-el('routeResult').innerHTML=a.length?a.map((x,i)=>`<div class="item"><b>Parada ${i+1}</b> · ${x.district}<p>${x.address} · ${x.liters} litros</p></div>`).join(''):'No existen pedidos aprobados.';
-}
-function savePrices(){
-let p=+el('price').value,c=+el('cleanPrice').value,m=+el('maintPrice').value,cap=+el('capacity').value;
-if(p<=0||c<0||m<0||cap<100){el('priceMsg').textContent='Verifica tarifas y capacidad. Deben ser valores válidos.';return}
-db.price=p;db.clean=c;db.maint=m;db.capacity=cap;
-db.company=el('company').value||'Distribuidor ejemplo';
-el('priceMsg').textContent='Tarifas actualizadas correctamente.';
-calculate();
-}
-function simulateEmail(){
-db.emails++;
-el('emailMsg').textContent='Simulación '+db.emails+': correo enviado correctamente a '+(db.user||'usuario ejemplo')+'.';
-}
-function report(){
-let a=el('from').value,b=el('to').value;
-if(a&&b&&a>b){el('reportResult').innerHTML='<p class="error">La fecha inicial debe ser anterior a la final.</p>';return}
-let h=db.history.filter(x=>(!a||x.date>=a)&&(!b||x.date<=b));
-if(el('filter').value==='delivered')h=h.filter(x=>x.status==='Entregada');
-let liters=h.reduce((s,x)=>s+x.liters,0),total=h.reduce((s,x)=>s+x.total,0);
-let services=h.filter(x=>x.service).length;
-let html=`<h3>Reporte de operación</h3><p>Periodo: ${a||'Inicio'} al ${b||'Actualidad'}</p><div class="stats"><div class="stat">Litros entregados<b>${fmt(liters)}</b></div><div class="stat">Monto facturado<b>${money(total)}</b></div><div class="stat">Entregas<b>${h.length}</b></div><div class="stat">Servicios<b>${services}</b></div></div><h3>Detalle</h3>`;
-html+=h.map(x=>`<div class="item">${x.user} · ${x.date} · ${x.service||fmt(x.liters)+' litros'} · ${money(x.total)}</div>`).join('')||'<p>No existen operaciones en el periodo.</p>';
-html+=`<h3>Capacidad de referencia</h3><div class="bar"><span style="width:${Math.min(100,liters/db.capacity*100)}%"></span></div><p>${fmt(liters)} de ${fmt(db.capacity)} litros.</p>`;
-el('reportResult').innerHTML=html;
-}
-function example(){
-db.user='María Pérez';db.role='poblador';
-db.profile={address:'Av. Los Olivos 123',district:'San Borja',family:4,daily:80};
-db.orders=[
-{id:1,user:'María Pérez',address:'Av. Los Olivos 123',district:'San Borja',liters:1000,extra:25,total:105,ref:'YAPE1234',method:'Yape',date:new Date().toISOString().slice(0,10),status:'Pendiente de validación',paid:false},
-{id:2,user:'Juan Torres',address:'Jr. Las Flores 240',district:'San Borja',liters:1500,extra:0,total:120,ref:'PLIN1234',method:'Plin',date:new Date().toISOString().slice(0,10),status:'Aprobada',paid:true}
-];
-db.history=[{user:'Pedro Ruiz',liters:2000,total:160,date:new Date().toISOString().slice(0,10),status:'Entregada'}];
-el('loginName').value=db.user;
-el('loginEmail').value='maria@ejemplo.com';
-el('role').value='poblador';
-el('address').value=db.profile.address;
-el('district').value=db.profile.district;
-el('family').value=4;el('daily').value=80;
-el('company').value=db.company;
-el('price').value=db.price;
-el('cleanPrice').value=db.clean;
-el('maintPrice').value=db.maint;
-el('capacity').value=db.capacity;
-el('welcome').textContent='¡Hola, María Pérez!';
-el('residentHome').style.display='block';
-el('driverHome').style.display='none';
-go(2);
-}
-el('from').value=new Date().toISOString().slice(0,8)+'01';
-el('to').value=new Date().toISOString().slice(0,10);
-calculate();
-render();
+const db={user:null,role:"poblador",profile:{address:"",members:4,daily:450,reference:""},prices:{rate:.025,clean:18,maint:25,capacity:5000},orders:[],route:[],quote:null,report:[]};
+const $=id=>document.getElementById(id),money=n=>"S/ "+Number(n||0).toFixed(2),today=()=>new Date().toISOString().slice(0,10);
+function go(n){document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));$("s"+n).classList.add("active");document.querySelectorAll(".nav button").forEach((b,i)=>b.classList.toggle("active",i===n));render()}
+function login(){let name=$("loginName").value.trim(),email=$("loginEmail").value.trim();if(!name||!email.includes("@")){$("loginError").textContent="Ingresa tu nombre y un correo válido para continuar.";$("loginError").classList.remove("hide");return}db.user={name,email};db.role=$("loginRole").value;updateHeader();go(1)}
+function loadExample(role){db.role=role;db.user=role==="poblador"?{name:"María López",email:"maria@ejemplo.com"}:{name:"Distribuciones El Norte",email:"operaciones@ejemplo.com"};db.profile={address:"Av. Los Álamos 245, San Borja",members:4,daily:450,reference:"Parque Central"};db.prices={rate:.025,clean:18,maint:25,capacity:5000};db.orders=[{id:1,client:"María López",address:db.profile.address,liters:1000,extra:"limpieza",date:today(),ref:"OP-EJ-001",total:43,water:25,service:18,status:"pendiente",zone:"San Borja"},{id:2,client:"Carlos Ruiz",address:"Jr. Las Flores 120, San Borja",liters:1500,extra:"ninguno",date:today(),ref:"OP-EJ-002",total:37.5,water:37.5,service:0,status:"aprobado",zone:"San Borja"},{id:3,client:"Ana Torres",address:"Av. Primavera 890, Surco",liters:2000,extra:"mantenimiento",date:today(),ref:"OP-EJ-003",total:75,water:50,service:25,status:"entregado",zone:"Surco"}];updateHeader();fillProfile();fillPrices();$("loginRole").value=role;go(role==="poblador"?1:4)}
+function updateHeader(){$("welcome").textContent=db.user?db.user.name:"Bienvenido";$("subwelcome").textContent=db.role==="distribuidor"?"Panel de operación y distribución":"Gestiona tu abastecimiento de agua";$("roleBadge").textContent=db.user?(db.role==="poblador"?"Poblador":"Distribuidor"):"Sin sesión";$("homeTitle").textContent=db.role==="distribuidor"?"Panel del distribuidor":"Agua segura, cerca de casa";$("homeDesc").textContent=db.role==="distribuidor"?"Revisa pagos, organiza entregas y controla tu operación.":"Solicita el volumen que necesitas y conoce el costo antes de pagar."}
+function fillProfile(){$("address").value=db.profile.address;$("members").value=db.profile.members;$("daily").value=db.profile.daily;$("reference").value=db.profile.reference}
+function fillPrices(){$("rate").value=db.prices.rate;$("clean").value=db.prices.clean;$("maint").value=db.prices.maint;$("capacity").value=db.prices.capacity}
+function saveProfile(){let a=$("address").value.trim(),m=+$("members").value,d=+$("daily").value;if(!a||m<1||d<1){$("profileError").textContent="Completa la dirección, registra al menos 1 integrante y un consumo mayor a 0 litros.";$("profileError").classList.remove("hide");return}db.profile={address:a,members:m,daily:d,reference:$("reference").value};$("profileError").classList.add("hide");render();$("profileError").textContent="Datos guardados.";$("profileError").className="success"}
+function calculate(){let l=+$("liters").value,e=$("extra").value;if(l<100){$("requestError").textContent="Solicita al menos 100 litros. Ajusta el volumen para calcular el importe.";$("requestError").classList.remove("hide");return}let water=l*db.prices.rate,service=(e==="limpieza"||e==="ambos"?db.prices.clean:0)+(e==="mantenimiento"||e==="ambos"?db.prices.maint:0);db.quote={liters:l,extra:e,water,service,total:water+service};$("waterCost").textContent=money(water);$("serviceCost").textContent=money(service);$("totalCost").textContent=money(water+service);$("quote").classList.remove("hide");$("requestError").classList.add("hide")}
+function serviceQuick(e){$("extra").value=e;$("liters").value=1000;go(3);calculate()}
+function simulatePayment(){if(!db.quote){calculate();if(!db.quote)return}let ref=$("paymentRef").value.trim();if(!ref){$("requestError").textContent="Registra la referencia de operación antes de simular el pago.";$("requestError").classList.remove("hide");return}let q=db.quote;db.orders.unshift({id:Date.now(),client:db.user?.name||"Poblador ejemplo",address:db.profile.address||"Dirección por confirmar",liters:q.liters,extra:q.extra,date:$("deliveryDate").value||today(),ref,total:q.total,water:q.water,service:q.service,status:"pendiente",zone:(db.profile.address.split(",").pop()||"Zona por confirmar").trim()});$("paymentMessage").innerHTML='<div class="success">Pago simulado registrado. Estado: pendiente de validación del distribuidor.</div>';$("requestError").classList.add("hide");db.quote=null;render()}
+function savePrices(){let p={rate:+$("rate").value,clean:+$("clean").value,maint:+$("maint").value,capacity:+$("capacity").value};if(p.rate<=0||p.clean<0||p.maint<0||p.capacity<500){$("priceError").textContent="Usa un precio por litro mayor a 0, importes no negativos y capacidad mínima de 500 litros.";$("priceError").classList.remove("hide");return}db.prices=p;$("priceError").classList.add("hide");render()}
+function approveAll(){db.orders.filter(o=>o.status==="pendiente").forEach(o=>o.status="aprobado");render()}
+function simulateEmail(){$("pendingList").insertAdjacentHTML("beforeend",'<div class="success">Aviso simulado: se notificó al poblador sobre el estado de su requerimiento.</div>')}
+function makeRoute(){db.route=db.orders.filter(o=>o.status==="aprobado").sort((a,b)=>a.zone.localeCompare(b.zone));render()}
+function markDelivered(id){let o=db.orders.find(x=>x.id===id);if(o)o.status="entregado";render()}
+function render(){let pending=db.orders.filter(o=>o.status==="pendiente"),approved=db.orders.filter(o=>o.status==="aprobado"),done=db.orders.filter(o=>o.status==="entregado");$("consumption").textContent=db.profile.daily+" L/día";$("familyCount").textContent=db.profile.members+" personas";$("dailySummary").textContent=db.profile.daily+" L/día";$("addressSummary").textContent=db.profile.address||"Pendiente";$("homeStatus").textContent=db.orders.length?db.orders[0].status:"Sin solicitudes";$("homeStatusText").textContent=db.orders.length?"Último requerimiento: "+db.orders[0].liters+" litros":"Tus pedidos aparecerán aquí.";
+$("rateView").textContent="S/ "+db.prices.rate.toFixed(3)+"/L";$("cleanView").textContent=money(db.prices.clean);$("maintView").textContent=money(db.prices.maint);$("capacityMetric").textContent=db.prices.capacity.toLocaleString("en-US")+" L";$("deliveredMetric").textContent=done.reduce((s,o)=>s+o.liters,0).toLocaleString("en-US")+" L";$("billedMetric").textContent=money(done.reduce((s,o)=>s+o.total,0));$("servedMetric").textContent=done.length;
+$("pendingList").innerHTML=pending.length?pending.map(o=>'<div class="row"><div><b>'+o.client+'</b><div class="muted small">'+o.liters.toLocaleString("en-US")+' L · '+o.address+'<br>Pago '+o.ref+' · '+money(o.total)+'</div></div><span class="tag">Pendiente</span></div>').join(""):'<p class="muted">No hay pagos pendientes de validar.</p>';
+$("routeCount").textContent=approved.length;$("routeProgress").style.width=(db.orders.length?done.length/db.orders.length*100:0)+"%";$("routeList").innerHTML=db.route.length?db.route.map((o,i)=>'<div class="route"><b>Parada '+(i+1)+': '+o.client+'</b><div class="muted small">'+o.zone+' · '+o.liters+' L</div><button class="secondary" onclick="markDelivered('+o.id+')">Marcar entrega realizada</button></div>').join(""):'<p class="muted">Genera la ruta después de aprobar los pagos.</p>';
+$("historyList").innerHTML=db.orders.length?db.orders.map(o=>'<div class="row"><div><b>'+o.client+'</b><div class="muted small">'+o.date+' · '+o.liters+' L · '+money(o.total)+'</div></div><span class="tag">'+o.status+'</span></div>').join(""):'<p class="muted">Aún no hay requerimientos.</p>'}
+function buildReport(){let from=$("fromDate").value,to=$("toDate").value,status=$("reportStatus").value,zone=$("reportZone").value.trim().toLowerCase();if(from&&to&&from>to){$("reportError").textContent="La fecha inicial debe ser anterior o igual a la fecha final.";$("reportError").classList.remove("hide");return}db.report=db.orders.filter(o=>(!from||o.date>=from)&&(!to||o.date<=to)&&(status==="todos"||o.status===status)&&(!zone||o.zone.toLowerCase().includes(zone)));let a=db.report.reduce((s,o)=>s+o.total,0),l=db.report.reduce((s,o)=>s+o.liters,0);$("reportLiters").textContent=l.toLocaleString("en-US")+" L";$("reportAmount").textContent=money(a);$("reportOrders").textContent=db.report.length;$("reportTicket").textContent=money(db.report.length?a/db.report.length:0);$("reportRows").innerHTML=db.report.map(o=>'<tr><td>'+o.date+'</td><td>'+o.client+'</td><td>'+o.liters.toLocaleString("en-US")+'</td><td>'+o.status+'</td><td>'+money(o.total)+'</td></tr>').join("")||'<tr><td colspan="5">Sin resultados para los filtros seleccionados.</td></tr>';$("reportError").classList.add("hide")}
+function downloadPDF(){if(!db.report.length)buildReport();let rows=db.report.map(o=>o.date+" | "+o.client+" | "+o.liters+" L | "+o.status+" | "+money(o.total)).join("\n");let content="REPORTE AGUA CERCA\nPeriodo: "+($("fromDate").value||"Inicio")+" - "+($("toDate").value||"Actualidad")+"\nLitros: "+$("reportLiters").textContent+"\nMonto: "+$("reportAmount").textContent+"\nSolicitudes: "+$("reportOrders").textContent+"\n\n"+rows;let w=window.open("","_blank");if(!w){$("reportError").textContent="Permite las ventanas emergentes para imprimir o guardar el reporte como PDF.";$("reportError").classList.remove("hide");return}w.document.write("<pre style='font:16px Arial;white-space:pre-wrap'>"+content+"</pre>");w.document.close();w.print()}
+$("deliveryDate").value=today();$("fromDate").value=today().slice(0,8)+"01";$("toDate").value=today();updateHeader();render();
 </script>
 </body>
 </html>
