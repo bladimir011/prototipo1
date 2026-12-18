@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AguaCerca</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#edf3f7;color:#183044;font:16px Arial}
+header{background:#075b82;color:white;padding:20px}
+main{max-width:850px;margin:auto;padding:16px 16px 100px}
+section{display:none}
+section.active{display:block}
+.card{background:white;border-radius:16px;padding:18px;margin:12px 0;box-shadow:0 3px 12px #173b5010}
+h2,h3{margin-top:5px}
+h3{color:#075b82}
+label{display:block;font-weight:bold;margin:13px 0 6px}
+input,select{width:100%;padding:13px;border:1px solid #b8cbd7;border-radius:9px;font-size:16px;background:white}
+button{border:0;border-radius:10px;padding:13px 16px;background:#087da9;color:white;font-size:16px;font-weight:bold;cursor:pointer;margin:5px 3px}
+.secondary{background:#e2f2f8;color:#075b82}
+.green{background:#16845c}
+.stat{display:inline-block;background:#e8f5fa;padding:13px;border-radius:10px;margin:4px;min-width:42%}
+.stat b{display:block;font-size:22px;color:#075b82;margin-top:6px}
+.muted{color:#627787;font-size:14px}
+.error{color:#bd3030;font-size:14px}
+.success{color:#16845c;font-weight:bold}
+.item{border-bottom:1px solid #e3ebef;padding:12px 0}
+.tag{background:#e3f4e9;color:#17734c;padding:5px 9px;border-radius:20px}
+.bar{height:12px;background:#dce9ef;border-radius:20px;overflow:hidden}
+.bar span{display:block;background:#0795b8;height:100%}
+nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:9px 2px;box-shadow:0 -3px 15px #0002}
+nav button{background:white;color:#31566a;font-size:12px;padding:8px 3px;margin:0;flex:1}
+nav button.selected{background:#e1f4fa;color:#00638e}
+@media(min-width:650px){.stats{display:flex;flex-wrap:wrap}.stat{flex:1}}
+@media print{nav,header button{display:none!important}body{background:white}}
+</style>
+</head>
+<body>
+<header>
+<h2>💧 AguaCerca</h2>
+<small>Abastecimiento inteligente de agua potable</small>
+<div><button class="secondary" onclick="example()">Cargar datos de ejemplo</button></div>
+</header>
+<main>
+<section id="s1" class="active">
+<div class="card">
+<h2>Bienvenido a AguaCerca</h2>
+<p>Gestiona tu abastecimiento de agua potable.</p>
+<label>Tipo de usuario</label>
+<select id="role"><option value="poblador">Poblador</option><option value="distribuidor">Distribuidor</option></select>
+<label>Nombre completo o empresa</label>
+<input id="loginName" placeholder="Ingrese su nombre">
+<label>Correo electrónico</label>
+<input id="loginEmail" type="email" placeholder="correo@ejemplo.com">
+<button onclick="login()">Ingresar</button>
+<p id="loginError" class="error"></p>
+</div>
+</section>
+<section id="s2">
+<h2>Inicio</h2>
+<div class="card">
+<h3 id="welcome">¡Bienvenido!</h3>
+<p id="recommendation">Gestiona tu abastecimiento de agua.</p>
+<div class="stats">
+<div class="stat">Solicitudes<b id="count">0</b></div>
+<div class="stat">Litros solicitados<b id="liters">0</b></div>
+</div>
+</div>
+<div id="residentHome" class="card">
+<h3>¿Qué necesitas hoy?</h3>
+<button onclick="go(3)">Solicitar agua potable</button>
+<button class="secondary" onclick="service('Limpieza de cilindro')">Solicitar limpieza</button>
+<button class="secondary" onclick="service('Mantenimiento de cilindro')">Solicitar mantenimiento</button>
+<p class="muted">Planifica tu abastecimiento según el consumo familiar.</p>
+</div>
+<div id="driverHome" class="card" style="display:none">
+<h3>Panel del distribuidor</h3>
+<div class="stats">
+<div class="stat">Facturación<b id="billing">S/ 0</b></div>
+<div class="stat">Entregas<b id="deliveries">0</b></div>
+</div>
+<button onclick="go(4)">Gestionar solicitudes</button>
+<button onclick="go(5)">Actualizar tarifas</button>
+</div>
+</section>
+<section id="s3">
+<h2>Datos y solicitud</h2>
+<div class="card">
+<h3>Información del hogar</h3>
+<label>Dirección</label><input id="address" placeholder="Av. Los Olivos 123">
+<label>Distrito</label><input id="district" placeholder="San Borja">
+<label>Integrantes de la familia</label><input id="family" type="number" min="1" value="4">
+<label>Consumo diario estimado (litros)</label><input id="daily" type="number" min="1" value="80">
+<button class="secondary" onclick="saveProfile()">Guardar datos</button>
+<p id="profileMsg" class="muted"></p>
+</div>
+<div class="card">
+<h3>Solicitar abastecimiento</h3>
+<label>Cantidad de agua (litros)</label>
+<input id="quantity" type="number" min="100" value="1000" oninput="calculate()">
+<label>Servicio adicional</label>
+<select id="extra" onchange="calculate()">
+<option value="0">Sin servicio adicional</option>
+<option value="25">Limpieza de cilindro (+S/ 25)</option>
+<option value="40">Mantenimiento (+S/ 40)</option>
+<option value="65">Limpieza y mantenimiento (+S/ 65)</option>
+</select>
+<div class="stat">Precio por litro<b id="unitPrice">S/ 0.08</b></div>
+<div class="stat">Total a pagar<b id="total">S/ 80.00</b></div>
+<p class="muted">Tarifas de ejemplo. Pago adelantado obligatorio.</p>
+<label>Método de pago</label>
+<select id="method"><option>Yape</option><option>Plin</option><option>Transferencia bancaria</option></select>
+<label>Número de operación o referencia</label>
+<input id="transaction" placeholder="Ej. OP123456">
+<button onclick="requestWater()">Registrar solicitud y pago</button>
+<p id="requestMsg" class="error"></p>
+</div>
+</section>
+<section id="s4">
+<h2>Solicitudes y rutas</h2>
+<div class="card"><h3>Pendientes de validación</h3><div id="pending"></div></div>
+<div class="card"><h3>Solicitudes aprobadas</h3><div id="approved"></div></div>
+<div class="card">
+<h3>Ruta optimizada del día</h3>
+<p class="muted">Agrupación geográfica simulada.</p>
+<button onclick="route()">Simular ruta óptima</button>
+<div id="routeResult"></div>
+</div>
+<div class="card"><h3>Historial de entregas</h3><div id="history"></div></div>
+</section>
+<section id="s5">
+<h2>Tarifas y servicios</h2>
+<div class="card">
+<h3>Configuración comercial</h3>
+<label>Precio por litro (S/)</label><input id="price" type="number" step=".01" min=".01" value=".08">
+<label>Precio de limpieza (S/)</label><input id="cleanPrice" type="number" min="0" value="25">
+<label>Precio de mantenimiento (S/)</label><input id="maintPrice" type="number" min="0" value="40">
+<label>Nombre del distribuidor</label><input id="company" placeholder="Empresa ejemplo">
+<label>Capacidad del camión (litros)</label><input id="capacity" type="number" min="100" value="5000">
+<button onclick="savePrices()">Guardar tarifas</button>
+<p id="priceMsg"></p>
+</div>
+<div class="card">
+<h3>Notificaciones</h3>
+<button class="secondary" onclick="simulateEmail()">Simular envío de correo</button>
+<p id="emailMsg" class="muted"></p>
+</div>
+</section>
+<section id="s6">
+<h2>Reportes de operación</h2>
+<div class="card">
+<label>Fecha inicial</label><input type="date" id="from">
+<label>Fecha final</label><input type="date" id="to">
+<label>Indicador</label>
+<select id="filter"><option value="all">Todas las operaciones</option><option value="delivered">Solo entregas</option></select>
+<button onclick="report()">Generar reporte</button>
+<button class="green" onclick="window.print()">Descargar PDF</button>
+</div>
+<div id="reportResult" class="card"><h3>Resultados</h3><p>Selecciona el periodo.</p></div>
+</section>
+</main>
+<nav>
+<button onclick="go(1)">👤<br>Acceso</button>
+<button onclick="go(2)">⌂<br>Inicio</button>
+<button onclick="go(3)">💧<br>Solicitud</button>
+<button onclick="go(4)">🚚<br>Operación</button>
+<button onclick="go(5)">⚙️<br>Tarifas</button>
+<button onclick="go(6)">📊<br>Reportes</button>
+</nav>
+<script>
+const db={user:null,role:'poblador',profile:{},price:.08,clean:25,maint:40,company:'Distribuidor ejemplo',capacity:5000,orders:[],route:[],history:[],emails:0};
+const el=id=>document.getElementById(id);
+const money=n=>'S/ '+Number(n).toFixed(2);
+const fmt=n=>Number(n).toLocaleString('es-PE');
+function go(n){
+if(!db.user&&n!==1)n=1;
+document.querySelectorAll('main section').forEach(x=>x.classList.remove('active'));
+el('s'+n).classList.add('active');
+document.querySelectorAll('nav button').forEach((x,i)=>x.classList.toggle('selected',i===n-1));
+render();
+}
+function login(){
+let name=el('loginName').value.trim(),email=el('loginEmail').value.trim();
+if(name.length<3||! /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+el('loginError').textContent='Ingresa un nombre válido y un correo correcto.';return;
+}
+db.user=name;db.role=el('role').value;
+el('welcome').textContent='¡Hola, '+name+'!';
+el('residentHome').style.display=db.role==='poblador'?'block':'none';
+el('driverHome').style.display=db.role==='distribuidor'?'block':'none';
+el('recommendation').textContent=db.role==='poblador'?'Solicita agua y consulta servicios.':'Gestiona pedidos, pagos y recorridos.';
+go(2);
+}
+function saveProfile(){
+let f=+el('family').value,d=+el('daily').value;
+if(!el('address').value.trim()||!el('district').value.trim()||f<1||d<1){
+el('profileMsg').textContent='Completa dirección, distrito y valores mayores que cero.';return;
+}
+db.profile={address:el('address').value,district:el('district').value,family:f,daily:d};
+el('profileMsg').textContent='Datos guardados correctamente.';
+}
+function calculate(){
+let q=+el('quantity').value||0,extra=+el('extra').value;
+el('unitPrice').textContent=money(db.price);
+el('total').textContent=money(q*db.price+extra);
+}
+function requestWater(){
+let q=+el('quantity').value,ref=el('transaction').value.trim();
+if(!db.profile.address){el('requestMsg').textContent='Primero guarda la dirección de tu hogar.';return}
+if(q<100){el('requestMsg').textContent='Solicita al menos 100 litros.';return}
+if(!ref||ref.length<4){el('requestMsg').textContent='Ingresa una referencia válida de al menos 4 caracteres.';return}
+let extra=+el('extra').value,total=q*db.price+extra;
+db.orders.push({id:Date.now(),user:db.user,address:db.profile.address,district:db.profile.district,liters:q,extra,total,ref,method:el('method').value,date:new Date().toISOString().slice(0,10),status:'Pendiente de validación',paid:false});
+el('requestMsg').textContent='Solicitud registrada. Espera la validación del pago.';
+el('requestMsg').className='success';
+el('transaction').value='';
+render();
+}
+function service(type){
+let extra=type==='Limpieza de cilindro'?db.clean:db.maint;
+db.orders.push({id:Date.now(),user:db.user,address:db.profile.address||'Dirección por confirmar',district:db.profile.district||'Sin distrito',liters:0,extra,total:extra,ref:'SERVICIO',method:'Servicio',date:new Date().toISOString().slice(0,10),status:'Pendiente de validación',paid:false,service:type});
+go(4);
+}
+function render(){
+let o=db.orders;
+el('count').textContent=o.length;
+el('liters').textContent=fmt(o.reduce((a,b)=>a+b.liters,0));
+el('billing').textContent=money(db.history.reduce((a,b)=>a+b.total,0));
+el('deliveries').textContent=db.history.length;
+el('pending').innerHTML=o.filter(x=>x.status==='Pendiente de validación').map(x=>`<div class="item"><b>${x.user}</b> · ${x.district}<p>${x.service||fmt(x.liters)+' litros'} · ${money(x.total)}</p><p class="muted">Pago: ${x.method} · Ref: ${x.ref}</p><button onclick="validate(${x.id})">Simular validación de pago</button></div>`).join('')||'No hay solicitudes pendientes.';
+el('approved').innerHTML=o.filter(x=>x.status==='Aprobada').map(x=>`<div class="item"><b>${x.user}</b> · ${x.liters} litros · ${x.address}<p><span class="tag">Pago validado</span></p><button class="green" onclick="deliver(${x.id})">Registrar entrega</button></div>`).join('')||'No hay pedidos aprobados.';
+el('history').innerHTML=db.history.map(x=>`<div class="item">${x.user} · ${x.liters} litros · ${money(x.total)} · ${x.date}</div>`).join('')||'Sin entregas registradas.';
+}
+function validate(id){
+let x=db.orders.find(a=>a.id===id);
+if(x){x.paid=true;x.status='Aprobada';render()}
+}
+function deliver(id){
+let i=db.orders.findIndex(a=>a.id===id);
+if(i>=0){
+let x=db.orders.splice(i,1)[0];x.status='Entregada';db.history.push(x);
+db.route=db.route.filter(a=>a.id!==id);render();
+el('routeResult').innerHTML='<p class="success">Entrega registrada correctamente.</p>';
+}
+}
+function route(){
+let a=db.orders.filter(x=>x.status==='Aprobada');
+a.sort((x,y)=>x.district.localeCompare(y.district));
+db.route=a;
+el('routeResult').innerHTML=a.length?a.map((x,i)=>`<div class="item"><b>Parada ${i+1}</b> · ${x.district}<p>${x.address} · ${x.liters} litros</p></div>`).join(''):'No existen pedidos aprobados.';
+}
+function savePrices(){
+let p=+el('price').value,c=+el('cleanPrice').value,m=+el('maintPrice').value,cap=+el('capacity').value;
+if(p<=0||c<0||m<0||cap<100){el('priceMsg').textContent='Verifica tarifas y capacidad. Deben ser valores válidos.';return}
+db.price=p;db.clean=c;db.maint=m;db.capacity=cap;
+db.company=el('company').value||'Distribuidor ejemplo';
+el('priceMsg').textContent='Tarifas actualizadas correctamente.';
+calculate();
+}
+function simulateEmail(){
+db.emails++;
+el('emailMsg').textContent='Simulación '+db.emails+': correo enviado correctamente a '+(db.user||'usuario ejemplo')+'.';
+}
+function report(){
+let a=el('from').value,b=el('to').value;
+if(a&&b&&a>b){el('reportResult').innerHTML='<p class="error">La fecha inicial debe ser anterior a la final.</p>';return}
+let h=db.history.filter(x=>(!a||x.date>=a)&&(!b||x.date<=b));
+if(el('filter').value==='delivered')h=h.filter(x=>x.status==='Entregada');
+let liters=h.reduce((s,x)=>s+x.liters,0),total=h.reduce((s,x)=>s+x.total,0);
+let services=h.filter(x=>x.service).length;
+let html=`<h3>Reporte de operación</h3><p>Periodo: ${a||'Inicio'} al ${b||'Actualidad'}</p><div class="stats"><div class="stat">Litros entregados<b>${fmt(liters)}</b></div><div class="stat">Monto facturado<b>${money(total)}</b></div><div class="stat">Entregas<b>${h.length}</b></div><div class="stat">Servicios<b>${services}</b></div></div><h3>Detalle</h3>`;
+html+=h.map(x=>`<div class="item">${x.user} · ${x.date} · ${x.service||fmt(x.liters)+' litros'} · ${money(x.total)}</div>`).join('')||'<p>No existen operaciones en el periodo.</p>';
+html+=`<h3>Capacidad de referencia</h3><div class="bar"><span style="width:${Math.min(100,liters/db.capacity*100)}%"></span></div><p>${fmt(liters)} de ${fmt(db.capacity)} litros.</p>`;
+el('reportResult').innerHTML=html;
+}
+function example(){
+db.user='María Pérez';db.role='poblador';
+db.profile={address:'Av. Los Olivos 123',district:'San Borja',family:4,daily:80};
+db.orders=[
+{id:1,user:'María Pérez',address:'Av. Los Olivos 123',district:'San Borja',liters:1000,extra:25,total:105,ref:'YAPE1234',method:'Yape',date:new Date().toISOString().slice(0,10),status:'Pendiente de validación',paid:false},
+{id:2,user:'Juan Torres',address:'Jr. Las Flores 240',district:'San Borja',liters:1500,extra:0,total:120,ref:'PLIN1234',method:'Plin',date:new Date().toISOString().slice(0,10),status:'Aprobada',paid:true}
+];
+db.history=[{user:'Pedro Ruiz',liters:2000,total:160,date:new Date().toISOString().slice(0,10),status:'Entregada'}];
+el('loginName').value=db.user;
+el('loginEmail').value='maria@ejemplo.com';
+el('role').value='poblador';
+el('address').value=db.profile.address;
+el('district').value=db.profile.district;
+el('family').value=4;el('daily').value=80;
+el('company').value=db.company;
+el('price').value=db.price;
+el('cleanPrice').value=db.clean;
+el('maintPrice').value=db.maint;
+el('capacity').value=db.capacity;
+el('welcome').textContent='¡Hola, María Pérez!';
+el('residentHome').style.display='block';
+el('driverHome').style.display='none';
+go(2);
+}
+el('from').value=new Date().toISOString().slice(0,8)+'01';
+el('to').value=new Date().toISOString().slice(0,10);
+calculate();
+render();
+</script>
+</body>
+</html>
