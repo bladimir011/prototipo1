@@ -6,7 +6,7 @@ Es un único archivo `index.html` (HTML + CSS + JavaScript), sin dependencias ni
 
 ## Cómo usarlo
 
-Abre `index.html` en cualquier navegador. Para probar rápido, pulsa **"Cargar datos de ejemplo"**.
+Abre `index.html` en cualquier navegador. Para probar rápido, en Acceso pulsa **"Cargar datos ejemplo poblador"** o **"Cargar datos ejemplo distribuidor"**.
 
 ## Pantallas
 
